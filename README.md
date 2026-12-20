@@ -6,23 +6,27 @@
 [![Latest release](https://img.shields.io/github/v/release/paulo-amaral/mac-specs-bar)](https://github.com/paulo-amaral/mac-specs-bar/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-A tiny, native **system monitor** for Mac, iPhone and iPad. It shows **RAM memory usage, free disk space (storage), chip or device model and OS version** in the macOS menu bar, in an iOS app and in **home screen and desktop widgets**. Written in Swift with SwiftUI, AppKit and WidgetKit. No dependencies, no network access, no data collection.
+A tiny, native **system monitor** for Mac, iPhone and iPad. It shows **CPU usage, RAM memory usage, free disk space (storage), battery level, thermal state, chip or device model and OS version** in the macOS menu bar, in an iOS app and in **home screen and desktop widgets**. Written in Swift with SwiftUI, AppKit and WidgetKit. No dependencies, no network access, no data collection.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
-  <img src="docs/screenshot-light.png" alt="MacSpecsBar menu card with chip, memory and disk usage, next to the small and medium macOS widgets (sample data)">
+  <img src="docs/screenshot-light.png" alt="MacSpecsBar menu card with chip, memory and disk usage, next to the small, medium and large macOS widgets (sample data)">
 </picture>
 
 ## Features
 
 | | macOS | iOS and iPadOS |
 |---|---|---|
+| CPU usage and core count | Yes | Yes |
 | Memory usage (used, of total) | Yes | Yes |
+| Battery level, charging state, low warning at 20% | Yes (MacBooks) | Yes |
+| Thermal state | Yes | Yes |
+| Uptime | Yes | No (Apple restricts boot time on iOS) |
 | Free and total disk space, low space warning at 90% | Yes | Yes |
 | System version | Yes | Yes |
 | Chip name | Yes | Model identifier (iOS does not expose the chip name) |
-| Small and medium widgets | Desktop and Notification Center | Home Screen |
-| Menu bar extra, copy specs, Open at Login | Yes | Not applicable |
+| Small, medium and large widgets | Desktop and Notification Center | Home Screen |
+| Menu bar extra, copy specs, Activity Monitor shortcut, Open at Login | Yes | Not applicable |
 
 ## Install on macOS
 
@@ -63,7 +67,7 @@ To try it in the simulator only: `./build.sh ios`.
 1. Open MacSpecsBar once.
 2. Control-click the desktop and choose **Edit Widgets**.
 3. Search for **MacSpecsBar**.
-4. Drag the small or medium widget to the desktop or to Notification Center.
+4. Drag the small, medium or large widget to the desktop or to Notification Center.
 
 The same steps are in the menu bar under **Add the Widget…**
 
@@ -73,7 +77,7 @@ The same steps are in the menu bar under **Add the Widget…**
 2. Touch and hold an empty area of the Home Screen.
 3. Tap **Edit**, then **Add Widget**.
 4. Search for **Specs**.
-5. Swipe to choose small or medium and tap **Add Widget**.
+5. Swipe to choose small, medium or large and tap **Add Widget**.
 
 Widgets refresh about every 15 minutes, and iOS or macOS may delay it. Open the app or the menu for current values.
 

@@ -19,8 +19,13 @@ struct ContentView: View {
                         LabeledContent("System", value: specs.system)
                     }
                     Section("Usage") {
+                        CPUMetric(specs: specs)
                         MemoryMetric(specs: specs)
                         DiskMetric(specs: specs)
+                        BatteryMetric(specs: specs)
+                    }
+                    Section("System") {
+                        SystemRows(specs: specs)
                     }
                     Section("Add the Widget") {
                         Text("1. Touch and hold an empty area of the Home Screen.")

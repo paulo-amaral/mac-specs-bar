@@ -6,7 +6,7 @@ set -eu
 cd "$(dirname "$0")"
 
 ID=io.github.paulo-amaral.macspecsbar
-VERSION=1.2.0
+VERSION=1.3.0
 MODE="${1:-install}"
 if [ "$MODE" = ios ]; then
   exec xcodebuild -quiet -project DeviceSpecs.xcodeproj -target DeviceSpecs -sdk iphonesimulator \
@@ -29,7 +29,7 @@ plist() { # path, executable, identifier, package type, extra keys
   <key>CFBundleDisplayName</key><string>$2</string>
   <key>CFBundlePackageType</key><string>$4</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
-  <key>CFBundleVersion</key><string>3</string>
+  <key>CFBundleVersion</key><string>4</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   $5
 </dict>

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+
+- CPU usage, core count, battery, thermal state and uptime
+- Large widget; medium widget shows four metrics
+- Activity Monitor shortcut in the menu
+
 ## 1.2.0
 
 - Memory usage (used and total) in the menu, apps and widgets

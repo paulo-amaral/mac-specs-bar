@@ -20,10 +20,10 @@ struct EntryView: View {
 
     var body: some View {
         Group {
-            if family == .systemSmall {
-                SmallWidgetView(specs: entry.specs)
-            } else {
-                MediumWidgetView(specs: entry.specs)
+            switch family {
+            case .systemSmall: SmallWidgetView(specs: entry.specs)
+            case .systemMedium: MediumWidgetView(specs: entry.specs)
+            default: LargeWidgetView(specs: entry.specs)
             }
         }
         .containerBackground(.fill.tertiary, for: .widget)
@@ -35,7 +35,7 @@ struct MacSpecsWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "MacSpecsWidget", provider: Provider()) { EntryView(entry: $0) }
             .configurationDisplayName("Specs")
-            .description("Memory usage, free disk space and system version.")
-            .supportedFamilies([.systemSmall, .systemMedium])
+            .description("CPU, memory, disk, battery and system info.")
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }

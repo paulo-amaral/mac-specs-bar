@@ -82,19 +82,100 @@ struct Header: View {
     }
 }
 
+struct CPUMetric: View {
+    let specs: DeviceSpecs
+
+    var body: some View {
+        Metric(symbol: "cpu", title: "CPU", value: specs.cpuPercent,
+               caption: "in use", fraction: specs.cpuFraction)
+    }
+}
+
+struct BatteryMetric: View {
+    let specs: DeviceSpecs
+
+    var body: some View {
+        if let battery = specs.battery, let percent = specs.batteryPercent {
+            Metric(symbol: battery.isCharging ? "battery.100percent.bolt" : "battery.100percent",
+                   title: "Battery", value: percent,
+                   caption: battery.isCharging ? "charging" : "left", fraction: battery.fraction,
+                   warning: battery.fraction <= 0.2 && !battery.isCharging ? "Low battery" : nil)
+        }
+    }
+}
+
+struct MetricGrid: View {
+    let specs: DeviceSpecs
+
+    var body: some View {
+        Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 10) {
+            GridRow {
+                CPUMetric(specs: specs)
+                MemoryMetric(specs: specs, compact: true)
+            }
+            GridRow {
+                DiskMetric(specs: specs, compact: true)
+                BatteryMetric(specs: specs)
+            }
+        }
+    }
+}
+
+struct SpecRow: View {
+    let symbol: String
+    let title: String
+    let value: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: symbol).frame(width: 18)
+            Text(title)
+            Spacer(minLength: 8)
+            Text(value).monospacedDigit()
+        }
+        .font(.subheadline)
+        .foregroundStyle(.secondary)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct SystemRows: View {
+    let specs: DeviceSpecs
+
+    var body: some View {
+        SpecRow(symbol: "square.grid.2x2", title: "CPU cores", value: "\(specs.cores)")
+        SpecRow(symbol: "memorychip", title: "Installed memory", value: specs.memoryTotal)
+        SpecRow(symbol: "internaldrive", title: "Disk size", value: specs.diskTotal)
+        SpecRow(symbol: "thermometer.medium", title: "Thermal state", value: specs.thermal)
+        if let uptime = specs.uptime {
+            SpecRow(symbol: "clock", title: "Uptime", value: uptime)
+        }
+    }
+}
+
+// Shared by the menu and the large widget.
+struct DetailsView: View {
+    let specs: DeviceSpecs
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Header(specs: specs)
+            Divider()
+            MetricGrid(specs: specs)
+            Divider()
+            SystemRows(specs: specs)
+        }
+    }
+}
+
 struct MenuCard: View {
     let specs: DeviceSpecs
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Header(specs: specs)
-            Divider()
-            MemoryMetric(specs: specs)
-            DiskMetric(specs: specs)
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 6)
-        .frame(width: 270, alignment: .leading)
+        DetailsView(specs: specs)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 6)
+            .frame(width: 300, alignment: .leading)
     }
 }
 
@@ -115,14 +196,14 @@ struct MediumWidgetView: View {
     let specs: DeviceSpecs
 
     var body: some View {
-        VStack(alignment: .leading) {
-            Header(specs: specs)
-            Spacer(minLength: 8)
-            HStack(alignment: .top, spacing: 16) {
-                MemoryMetric(specs: specs, compact: true).frame(maxWidth: .infinity, alignment: .leading)
-                DiskMetric(specs: specs, compact: true).frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        MetricGrid(specs: specs).frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+struct LargeWidgetView: View {
+    let specs: DeviceSpecs
+
+    var body: some View {
+        DetailsView(specs: specs).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 }
