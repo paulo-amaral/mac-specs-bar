@@ -1,10 +1,12 @@
-# MacSpecsBar: macOS menu bar app and widget for your Mac specs
+# MacSpecsBar: memory usage and disk space widgets for macOS and iOS
+
+<img src="docs/icon.png" width="128" alt="MacSpecsBar app icon">
 
 [![Build](https://github.com/paulo-amaral/mac-specs-bar/actions/workflows/build.yml/badge.svg)](https://github.com/paulo-amaral/mac-specs-bar/actions/workflows/build.yml)
 [![Latest release](https://img.shields.io/github/v/release/paulo-amaral/mac-specs-bar)](https://github.com/paulo-amaral/mac-specs-bar/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-A tiny, native system info tool for macOS. It shows your **chip, memory (RAM), macOS version and free disk space** in the menu bar and in a **desktop widget**. Written in Swift with SwiftUI, AppKit and WidgetKit. No dependencies, no network access, no data collection.
+A tiny, native **system monitor** for Mac, iPhone and iPad. It shows **RAM memory usage, free disk space (storage), chip or device model and OS version** in the macOS menu bar, in an iOS app and in **home screen and desktop widgets**. Written in Swift with SwiftUI, AppKit and WidgetKit. No dependencies, no network access, no data collection.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
@@ -13,14 +15,16 @@ A tiny, native system info tool for macOS. It shows your **chip, memory (RAM), m
 
 ## Features
 
-- Menu bar extra with a disk usage bar and a low space warning at 90%
-- Small and medium widgets for the desktop and Notification Center
-- Copy all specs to the clipboard (Command-C)
-- Shortcut to Storage settings
-- Open at Login, on by default and switchable from the menu
-- Light and dark mode
+| | macOS | iOS and iPadOS |
+|---|---|---|
+| Memory usage (used, of total) | Yes | Yes |
+| Free and total disk space, low space warning at 90% | Yes | Yes |
+| System version | Yes | Yes |
+| Chip name | Yes | Model identifier (iOS does not expose the chip name) |
+| Small and medium widgets | Desktop and Notification Center | Home Screen |
+| Menu bar extra, copy specs, Open at Login | Yes | Not applicable |
 
-## Install
+## Install on macOS
 
 Requires macOS 14 or later.
 
@@ -42,9 +46,36 @@ Get `MacSpecsBar.zip` from the [latest release](https://github.com/paulo-amaral/
 
 The release is ad-hoc signed and **not notarized**, so macOS blocks the first launch. To allow it, open System Settings, then Privacy & Security, and choose Open Anyway.
 
-## Add the widget
+## Install on iPhone and iPad
 
-Right-click the desktop, choose **Edit Widgets** and search for **MacSpecsBar**.
+Requires iOS or iPadOS 17 or later. There is no downloadable iOS app: Apple only installs signed apps, so you build it with your own Apple Account.
+
+1. Open `DeviceSpecs.xcodeproj` in Xcode.
+2. In **Signing & Capabilities**, select your team for both targets, `DeviceSpecs` and `DeviceSpecsWidget`. If Xcode reports that the bundle identifier is taken, change it in both targets; the widget identifier must start with the app identifier.
+3. Choose your device and press Run.
+
+To try it in the simulator only: `./build.sh ios`.
+
+## How to add the widget
+
+### macOS
+
+1. Open MacSpecsBar once.
+2. Control-click the desktop and choose **Edit Widgets**.
+3. Search for **MacSpecsBar**.
+4. Drag the small or medium widget to the desktop or to Notification Center.
+
+The same steps are in the menu bar under **Add the Widget…**
+
+### iPhone and iPad
+
+1. Open the Specs app once.
+2. Touch and hold an empty area of the Home Screen.
+3. Tap **Edit**, then **Add Widget**.
+4. Search for **Specs**.
+5. Swipe to choose small or medium and tap **Add Widget**.
+
+Widgets refresh about every 15 minutes, and iOS or macOS may delay it. Open the app or the menu for current values.
 
 ## Security
 

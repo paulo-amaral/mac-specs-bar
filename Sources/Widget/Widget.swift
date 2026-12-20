@@ -3,7 +3,7 @@ import WidgetKit
 
 struct Entry: TimelineEntry {
     let date = Date()
-    let specs = MacSpecs.read()
+    let specs = DeviceSpecs.read()
 }
 
 struct Provider: TimelineProvider {
@@ -34,8 +34,8 @@ struct EntryView: View {
 struct MacSpecsWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "MacSpecsWidget", provider: Provider()) { EntryView(entry: $0) }
-            .configurationDisplayName("Mac Specs")
-            .description("Chip, memory, macOS and free disk space.")
+            .configurationDisplayName("Specs")
+            .description("Memory usage, free disk space and system version.")
             .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

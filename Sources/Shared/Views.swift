@@ -1,24 +1,9 @@
 import SwiftUI
 import WidgetKit
 
-struct SpecRow: View {
-    let symbol: String
-    let title: String
-    let value: String
-
-    var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: symbol).foregroundStyle(.secondary).frame(width: 18)
-            Text(title)
-            Spacer(minLength: 8)
-            Text(value).foregroundStyle(.secondary).monospacedDigit()
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
-struct DiskBar: View {
-    let specs: MacSpecs
+struct UsageBar: View {
+    let fraction: Double
+    var color = Color.blue
 
     var body: some View {
         Capsule()
@@ -26,40 +11,71 @@ struct DiskBar: View {
             .overlay(alignment: .leading) {
                 GeometryReader { proxy in
                     Capsule()
-                        .fill(specs.isDiskAlmostFull ? Color.red : Color.blue)
-                        .frame(width: proxy.size.width * specs.diskUsed)
+                        .fill(color)
+                        .frame(width: proxy.size.width * min(max(fraction, 0), 1))
                         .widgetAccentable()
                 }
             }
             .frame(height: 6)
-            .accessibilityElement()
-            .accessibilityLabel("Disk used")
-            .accessibilityValue(specs.diskPercent)
+            .accessibilityHidden(true)
     }
 }
 
-// A symbol goes with the red tint so the warning does not rely on color.
-struct DiskStatus: View {
-    let specs: MacSpecs
+struct Metric: View {
+    let symbol: String
+    let title: String
+    let value: String
+    let caption: String
+    let fraction: Double
+    var warning: String?
 
     var body: some View {
-        HStack(spacing: 4) {
-            if specs.isDiskAlmostFull {
-                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red)
-                    .accessibilityLabel("Low disk space")
+        VStack(alignment: .leading, spacing: 3) {
+            Label(title, systemImage: symbol).font(.subheadline).foregroundStyle(.secondary)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(value).font(.title3).bold().monospacedDigit()
+                Text(caption).font(.caption).foregroundStyle(.secondary)
+                // A symbol goes with the red bar so the warning does not rely on color.
+                if let warning {
+                    Image(systemName: "exclamationmark.triangle.fill").font(.caption).foregroundStyle(.red)
+                        .accessibilityLabel(warning)
+                }
             }
-            Text("\(specs.diskPercent) used of \(specs.diskTotal)").foregroundStyle(.secondary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            UsageBar(fraction: fraction, color: warning == nil ? .blue : .red)
         }
-        .font(.subheadline)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct MemoryMetric: View {
+    let specs: DeviceSpecs
+    var compact = false
+
+    var body: some View {
+        Metric(symbol: "memorychip", title: "Memory", value: specs.memoryUsed,
+               caption: compact ? "used" : "of \(specs.memoryTotal) used", fraction: specs.memoryFraction)
+    }
+}
+
+struct DiskMetric: View {
+    let specs: DeviceSpecs
+    var compact = false
+
+    var body: some View {
+        Metric(symbol: "internaldrive", title: "Disk", value: specs.diskFree,
+               caption: compact ? "free" : "free of \(specs.diskTotal)", fraction: specs.diskFraction,
+               warning: specs.isDiskAlmostFull ? "Low disk space" : nil)
     }
 }
 
 struct Header: View {
-    let specs: MacSpecs
+    let specs: DeviceSpecs
 
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(specs.chip).font(.headline)
+            Text(specs.device).font(.headline)
             Text(specs.system).font(.subheadline).foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)
@@ -67,16 +83,14 @@ struct Header: View {
 }
 
 struct MenuCard: View {
-    let specs: MacSpecs
+    let specs: DeviceSpecs
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             Header(specs: specs)
             Divider()
-            SpecRow(symbol: "memorychip", title: "Memory", value: specs.memory)
-            SpecRow(symbol: "internaldrive", title: "Free disk", value: specs.diskFree)
-            DiskBar(specs: specs)
-            DiskStatus(specs: specs)
+            MemoryMetric(specs: specs)
+            DiskMetric(specs: specs)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 6)
@@ -85,35 +99,30 @@ struct MenuCard: View {
 }
 
 struct SmallWidgetView: View {
-    let specs: MacSpecs
+    let specs: DeviceSpecs
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Label("Disk", systemImage: "internaldrive").font(.subheadline).foregroundStyle(.secondary)
-            Spacer(minLength: 0)
-            Text(specs.diskFree).font(.title).bold().minimumScaleFactor(0.7).lineLimit(1)
-            Text("free").font(.subheadline).foregroundStyle(.secondary)
-            DiskBar(specs: specs)
-            DiskStatus(specs: specs).lineLimit(1).minimumScaleFactor(0.8)
+        VStack(alignment: .leading) {
+            MemoryMetric(specs: specs, compact: true)
+            Spacer(minLength: 8)
+            DiskMetric(specs: specs, compact: true)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 }
 
 struct MediumWidgetView: View {
-    let specs: MacSpecs
+    let specs: DeviceSpecs
 
     var body: some View {
-        HStack(spacing: 16) {
-            VStack(alignment: .leading, spacing: 4) {
-                Header(specs: specs)
-                Spacer(minLength: 0)
-                Label(specs.memory, systemImage: "memorychip").font(.title3)
-                Text("of memory").font(.subheadline).foregroundStyle(.secondary)
+        VStack(alignment: .leading) {
+            Header(specs: specs)
+            Spacer(minLength: 8)
+            HStack(alignment: .top, spacing: 16) {
+                MemoryMetric(specs: specs, compact: true).frame(maxWidth: .infinity, alignment: .leading)
+                DiskMetric(specs: specs, compact: true).frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Divider()
-            SmallWidgetView(specs: specs)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 }

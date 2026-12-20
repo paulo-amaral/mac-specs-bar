@@ -9,7 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem.button?.image = NSImage(systemSymbolName: "laptopcomputer", accessibilityDescription: "Mac specs")
-        statusItem.button?.toolTip = "Chip, memory, macOS version and free disk space"
+        statusItem.button?.toolTip = "Chip, memory usage, macOS version and free disk space"
         let menu = NSMenu()
         menu.autoenablesItems = false
         menu.delegate = self
@@ -36,6 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         add(to: menu, "Copy Info", symbol: "doc.on.doc", action: #selector(copySpecs), key: "c")
         add(to: menu, "Open Storage Settings…", symbol: "internaldrive", action: #selector(openStorage), key: "")
+        add(to: menu, "Add the Widget…", symbol: "widget.small", action: #selector(showWidgetHelp), key: "")
         menu.addItem(.separator())
         let login = add(to: menu, "Open at Login", action: #selector(toggleLogin), key: "")
         login.state = SMAppService.mainApp.status == .enabled ? .on : .off
@@ -52,11 +53,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func copySpecs() {
-        let specs = MacSpecs.read()
+        let specs = DeviceSpecs.read()
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString("""
-            \(specs.chip)
-            Memory: \(specs.memory)
+            \(specs.device)
+            Memory: \(specs.memoryUsed) used of \(specs.memoryTotal) (\(specs.memoryPercent))
             \(specs.system)
             Disk: \(specs.diskFree) free of \(specs.diskTotal) (\(specs.diskPercent) used)
             """, forType: .string)
@@ -64,6 +65,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func openStorage() {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.settings.Storage")!)
+    }
+
+    @objc private func showWidgetHelp() {
+        let alert = NSAlert()
+        alert.messageText = "Add the Widget"
+        alert.informativeText = """
+            1. Control-click the desktop and choose Edit Widgets.
+            2. Search for MacSpecsBar.
+            3. Drag the small or medium widget to the desktop or Notification Center.
+            """
+        NSApp.activate()
+        alert.runModal()
     }
 
     @objc private func toggleLogin() {
